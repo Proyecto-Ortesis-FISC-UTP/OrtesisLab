@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.import_linter_cache/
+build/
+dist/
+
+web/node_modules/
+web/dist/

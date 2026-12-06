@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configuración de ortesis OrtesisLab",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version_esquema",
+    "nombre",
+    "fecha_modificacion",
+    "origen",
+    "reparacion",
+    "engrosado",
+    "suavizado",
+    "zonas",
+    "exportacion"
+  ],
+  "properties": {
+    "version_esquema": {
+      "type": "integer",
+      "const": 1
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fecha_modificacion": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "origen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruta_stl",
+        "hash_sha256"
+      ],
+      "properties": {
+        "ruta_stl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "reparacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fallos_activos",
+        "tolerancia_fusion_mm",
+        "area_minima_mm2",
+        "max_perimetro_hueco"
+      ],
+      "properties": {
+        "fallos_activos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "F-01",
+              "F-02",
+              "F-03",
+              "F-04",
+              "F-05",
+              "F-06",
+              "F-07",
+              "F-08",
+              "F-09",
+              "F-10",
+              "F-11",
+              "F-12"
+            ]
+          }
+        },
+        "tolerancia_fusion_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
+        },
+        "area_minima_mm2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.01
+        },
+        "max_perimetro_hueco": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 150
+        },
+        "recorte_contorno": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["activo", "escala_mm", "recorte_min_mm"],
+          "properties": {
+            "activo": { "type": "boolean" },
+            "escala_mm": { "type": "number", "minimum": 2, "maximum": 20 },
+            "recorte_min_mm": { "type": "number", "minimum": 0, "maximum": 10 },
+            "recortes_extra": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/recorte_extra" }
+            }
+          }
+        },
+        "zonas_relleno": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/zona_relleno" }
+        }
+      }
+    },
+    "engrosado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grosor_mm",
+        "holgura_mm",
+        "direccion",
+        "radio_borde_mm"
+      ],
+      "properties": {
+        "grosor_mm": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 6.0
+        },
+        "holgura_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3.0
+        },
+        "direccion": {
+          "const": "exterior"
+        },
+        "radio_borde_mm": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "suavizado": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/pasada"
+      }
+    },
+    "opciones_suavizado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "previa": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tolerancia_cara_interna_mm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            },
+            "suavizar_contorno": {
+              "type": "boolean"
+            },
+            "remallado_mm": {
+              "type": ["number", "null"],
+              "minimum": 0.3,
+              "maximum": 5.0
+            }
+          }
+        },
+        "final": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tolerancia_cara_interna_mm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5
+            }
+          }
+        }
+      }
+    },
+    "lineas_division": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "puntos",
+          "ancho_nervio_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "puntos": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/punto"
+            }
+          },
+          "ancho_nervio_mm": {
+            "type": "number",
+            "minimum": 1.5,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "zonas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/zona"
+      }
+    },
+    "tramos": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/tramo"
+      }
+    },
+    "exportacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formato",
+        "grosor_minimo_mm"
+      ],
+      "properties": {
+        "formato": {
+          "const": "stl"
+        },
+        "grosor_minimo_mm": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 5
+        }
+      }
+    }
+  },
+  "$defs": {
+    "punto": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "pasada": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fase",
+        "orden",
+        "algoritmo",
+        "iteraciones"
+      ],
+      "properties": {
+        "fase": {
+          "enum": [
+            "previa",
+            "final"
+          ]
+        },
+        "orden": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "algoritmo": {
+          "enum": [
+            "laplacian",
+            "taubin",
+            "hc"
+          ]
+        },
+        "iteraciones": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "lambda": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mu": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 0
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "beta": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pesos": {
+          "enum": [
+            "uniforme",
+            "distancia",
+            "cotangente"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "algoritmo": {
+                "const": "laplacian"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lambda",
+              "pesos"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "algoritmo": {
+                "const": "taubin"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "lambda",
+              "mu"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "algoritmo": {
+                "const": "hc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "alpha",
+              "beta"
+            ]
+          }
+        }
+      ]
+    },
+    "zona": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "punto_interior",
+        "tipo"
+      ],
+      "properties": {
+        "punto_interior": {
+          "$ref": "#/$defs/punto"
+        },
+        "tipo": {
+          "enum": [
+            "voronoi",
+            "hexagonal",
+            "diamante",
+            "cuadrado",
+            "macizo"
+          ]
+        },
+        "tamano_celda_mm": {
+          "type": "number",
+          "minimum": 3,
+          "maximum": 30
+        },
+        "ancho_nervio_mm": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 10
+        },
+        "margen_borde_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "rotacion_grados": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "semilla": {
+          "type": "integer"
+        },
+        "acabado": {
+          "enum": [
+            "hueco",
+            "relieve"
+          ]
+        },
+        "capa_mm": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 10
+        },
+        "relieve_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "not": {
+                  "const": "macizo"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "tamano_celda_mm",
+              "ancho_nervio_mm",
+              "margen_borde_mm",
+              "rotacion_grados"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "voronoi"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "semilla"
+            ]
+          }
+        }
+      ]
+    },
+    "tramo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "inicio",
+        "fin",
+        "tipo"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicio": {
+          "$ref": "#/$defs/punto"
+        },
+        "fin": {
+          "$ref": "#/$defs/punto"
+        },
+        "tipo": {
+          "enum": [
+            "voronoi",
+            "hexagonal",
+            "diamante",
+            "cuadrado",
+            "macizo"
+          ]
+        },
+        "tamano_celda_mm": {
+          "type": "number",
+          "minimum": 3,
+          "maximum": 30
+        },
+        "ancho_nervio_mm": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 10
+        },
+        "margen_borde_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "rotacion_grados": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "semilla": {
+          "type": "integer"
+        },
+        "acabado": {
+          "enum": [
+            "hueco",
+            "relieve"
+          ]
+        },
+        "capa_mm": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 10
+        },
+        "relieve_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "not": {
+                  "const": "macizo"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "tamano_celda_mm",
+              "ancho_nervio_mm",
+              "margen_borde_mm",
+              "rotacion_grados"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "voronoi"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "semilla"
+            ]
+          }
+        }
+      ]
+    },
+    "recorte_extra": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["punto", "profundidad_mm", "ancho_mm"],
+      "properties": {
+        "punto": { "$ref": "#/$defs/punto" },
+        "profundidad_mm": { "type": "number", "minimum": 0, "maximum": 15 },
+        "ancho_mm": { "type": "number", "minimum": 1, "maximum": 30 }
+      }
+    },
+    "zona_relleno": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["centro", "radio_mm"],
+      "properties": {
+        "centro": { "$ref": "#/$defs/punto" },
+        "radio_mm": { "type": "number", "minimum": 2, "maximum": 40 },
+        "margen_contorno_mm": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    }
+  }
+}
